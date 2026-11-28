@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعديل مقال | ديوان تاريخ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/nashr.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="التنقل الرئيسي">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><img src="img/logo-nav.png" alt="شعار ديوان تاريخ"><span>ديوان تاريخ</span></a>
+    <div class="nav-links">
+      <a class="nl" href="index.html">الرئيسية</a>
+      <a class="nl" href="diwan-tareekh-admin-dashboard.html">لوحة التحكم</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="panel" id="authChecking">
+    <div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i> جاري التحقق من الجلسة…</div>
+  </div>
+
+  <div class="panel" id="authNeeded" hidden>
+    <i class="fa-solid fa-lock panel-icon" id="authIcon"></i>
+    <h1 id="authTitle">تسجيل الدخول مطلوب</h1>
+    <p id="authText">تعديل المقالات للأدمن بس. سجّل الدخول من لوحة التحكم الأول وبعدين ارجع هنا.</p>
+    <a class="btn-gold" href="diwan-tareekh-admin-dashboard.html"><i class="fa-solid fa-arrow-left"></i> الذهاب للوحة التحكم</a>
+  </div>
+
+  <div class="panel" id="notFound" hidden>
+    <i class="fa-solid fa-circle-exclamation panel-icon"></i>
+    <h1>المقال مش موجود</h1>
+    <p>يمكن الرابط اتغير أو المقال اتحذف.</p>
+    <a class="btn-gold" href="diwan-tareekh-admin-dashboard.html"><i class="fa-solid fa-arrow-left"></i> رجوع للوحة التحكم</a>
+  </div>
+
+  <div class="panel" id="editPanel" hidden>
+    <h1><i class="fa-solid fa-pen-to-square"></i> تعديل المقال</h1>
+    <p class="hint">التعديل بينزل في الجريدة على طول بعد الحفظ.</p>
+    <form id="editForm">
+      <label for="writerName">اسم الكاتب <span class="req">*</span></label>
+      <input id="writerName" type="text" required maxlength="60">
+
+      <label for="articleTitle">عنوان المقال <span class="req">*</span></label>
+      <input id="articleTitle" type="text" required maxlength="100">
+
+      <label for="articleSection">قسم المقال <span class="req">*</span></label>
+      <select id="articleSection" required>
+        <option value="شخصيات">شخصيات</option>
+        <option value="حضارة">حضارة</option>
+        <option value="معارك">معارك</option>
+        <option value="أسرار">أسرار</option>
+      </select>
+
+      <label for="articleText">نص المقال <span class="req">*</span></label>
+      <textarea id="articleText" rows="12" required></textarea>
+
+      <label>صورة المقال الحالية</label>
+      <div class="img-preview" id="currentPreview"><img id="currentImg" alt="صورة المقال الحالية"></div>
+
+      <label for="coverImage">تغيير الصورة (اختياري)</label>
+      <input id="coverImage" type="file" accept="image/jpeg,image/png,image/webp">
+      <div class="img-preview" id="imgPreview" hidden><img id="previewImg" alt="معاينة الصورة الجديدة"></div>
+
+      <button type="submit" class="btn-gold btn-block" id="submitBtn"><i class="fa-solid fa-floppy-disk"></i> احفظ التعديل</button>
+      <div class="msg" id="formError" hidden></div>
+    </form>
+  </div>
+
+  <div class="panel" id="donePanel" hidden>
+    <i class="fa-solid fa-circle-check panel-icon ok"></i>
+    <h1>تم الحفظ</h1>
+    <p>التعديل نزل في الجريدة.</p>
+    <div class="done-actions">
+      <a class="btn-gold" id="viewArticleLink" href="#"><i class="fa-solid fa-book-open"></i> شوف المقال</a>
+      <a class="btn-outline" href="diwan-tareekh-admin-dashboard.html"><i class="fa-solid fa-gauge"></i> لوحة التحكم</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="f-bottom">ديوان تاريخ © 2026 — كل الحقوق محفوظة</div>
+</footer>
+
+<script src="js/tahrir.js"></script>
+</body>
+</html>

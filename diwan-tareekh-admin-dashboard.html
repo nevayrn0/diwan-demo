@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="لوحة داخلية لمتابعة طلبات التطوع في ديوان تاريخ.">
+<meta name="theme-color" content="#141414">
+<link rel="canonical" href="https://example.com/diwan-tareekh-admin-dashboard.html">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<meta property="og:site_name" content="ديوان تاريخ">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="لوحة متابعة طلبات التطوع | ديوان تاريخ">
+<meta property="og:description" content="لوحة داخلية لمتابعة طلبات التطوع في ديوان تاريخ.">
+<meta property="og:url" content="https://example.com/diwan-tareekh-admin-dashboard.html">
+<meta property="og:image" content="https://example.com/img/logo.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="لوحة متابعة طلبات التطوع | ديوان تاريخ">
+<meta name="twitter:description" content="لوحة داخلية لمتابعة طلبات التطوع في ديوان تاريخ.">
+<meta name="twitter:image" content="https://example.com/img/logo.jpg">
+<title>لوحة متابعة المتطوعين | ديوان تاريخ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/admin-dashboard.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="img/logo.jpg" alt="شعار ديوان تاريخ">
+      <div>
+        <h1>ديوان تاريخ</h1>
+        <small>متابعة طلبات التطوع</small>
+      </div>
+    </div>
+    <div class="top-actions" id="topActions">
+      <a class="btn btn-gold" id="publishBtn" href="nashr.html"><i class="fa-solid fa-newspaper"></i> نشر مقال</a>
+      <button class="btn btn-ghost" id="refreshBtn">تحديث</button>
+      <button class="btn btn-ghost" id="logoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- شاشة الدخول -->
+  <section id="loginView">
+    <img src="img/logo.jpg" alt="شعار ديوان تاريخ">
+    <h2>تسجيل دخول الأدمن</h2>
+    <p>ادخل ببيانات حساب الإدارة لمتابعة الطلبات</p>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input type="email" id="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <input type="password" id="password" autocomplete="current-password" required>
+      </div>
+      <div class="remember-row">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">تذكرني على هذا الجهاز</label>
+      </div>
+      <button type="submit" class="btn btn-gold btn-block" id="loginBtn">دخول</button>
+      <div class="msg" id="loginError">البيانات غير صحيحة، تأكد من الإيميل وكلمة المرور.</div>
+    </form>
+  </section>
+
+  <!-- الداشبورد -->
+  <section id="dashView">
+    <p class="notice">من هنا تقدر تراجع الطلبات وتقبل أو ترفض، وتصدّر القائمة Excel.</p>
+
+    <div class="stats">
+      <div class="stat total">
+        <div class="label">إجمالي الطلبات</div>
+        <div class="value" id="statTotal">0</div>
+      </div>
+      <div class="stat c-res">
+        <div class="label">البحث والتوثيق التاريخي</div>
+        <div class="value" id="statRes">0</div>
+        <div class="bar"><span id="barRes"></span></div>
+      </div>
+      <div class="stat c-con">
+        <div class="label">المحتوى والتحرير</div>
+        <div class="value" id="statCon">0</div>
+        <div class="bar"><span id="barCon"></span></div>
+      </div>
+      <div class="stat c-med">
+        <div class="label">الإعلام والإنتاج</div>
+        <div class="value" id="statMed">0</div>
+        <div class="bar"><span id="barMed"></span></div>
+      </div>
+      <div class="stat c-prg">
+        <div class="label">البرامج والأنشطة</div>
+        <div class="value" id="statPrg">0</div>
+        <div class="bar"><span id="barPrg"></span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>قائمة المتطوعين</h2>
+        <span class="count-pill" id="countPill">0 طلب</span>
+      </div>
+
+      <div class="status-tabs" id="statusTabs">
+        <button class="status-tab active" data-status="">الكل <span class="n" id="cntAll">0</span></button>
+        <button class="status-tab" data-status="معلق">معلق <span class="n" id="cntPending">0</span></button>
+        <button class="status-tab" data-status="مقبول">مقبول <span class="n" id="cntAccepted">0</span></button>
+        <button class="status-tab" data-status="مرفوض">مرفوض <span class="n" id="cntRejected">0</span></button>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="ابحث بالرقم التسلسلي أو الاسم أو الإيميل أو المدينة">
+        <select id="committeeFilter">
+          <option value="">كل اللجان</option>
+          <option value="البحث والتوثيق التاريخي">البحث والتوثيق التاريخي</option>
+          <option value="المحتوى والتحرير">المحتوى والتحرير</option>
+          <option value="الإعلام والإنتاج">الإعلام والإنتاج</option>
+          <option value="البرامج والأنشطة">البرامج والأنشطة</option>
+        </select>
+        <button class="btn btn-outline" id="exportBtn">تصدير Excel</button>
+        <button class="btn btn-outline" id="refreshBtnMain">تحديث</button>
+      </div>
+
+      <div class="msg" id="dataError" style="margin:14px 18px;">تعذر تحميل البيانات، جرّب تحديث الصفحة.</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم التسلسلي</th>
+              <th>تاريخ التقديم</th>
+              <th>الاسم</th>
+              <th>اللجنة</th>
+              <th>السن</th>
+              <th>المدينة</th>
+              <th>الهاتف</th>
+              <th>الحالة</th>
+              <!-- <th>الأيام</th> -->
+              <!-- <th>الساعات</th> -->
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="emptyState" style="display:none">
+          <strong>مفيش طلبات مطابقة</strong>
+          جرّب تغيّر البحث أو الفلتر.
+        </div>
+      </div>
+      <div class="panel-foot">اضغط على أي صف عشان تشوف تفاصيل المتطوع كاملة.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- نافذة تفاصيل الطلب -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">تفاصيل الطلب</h2>
+        <div class="sub" id="modalSub"></div>
+      </div>
+      <button class="x-btn" id="closeModal" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+
+    <!-- شاشة اختيار المنصب: بتظهر مكان عرض البيانات بعد الضغط على «قبول» -->
+    <div class="subview" id="positionView">
+      <div class="group-title">اختار منصبه في الديوان</div>
+      <p class="hint" id="positionHint"></p>
+      <div class="options" id="positionOptions">
+        <label class="option"><input type="radio" name="position" value="متدرب"><div>متدرب</div></label>
+        <label class="option"><input type="radio" name="position" value="عضو"><div>عضو</div></label>
+        <label class="option"><input type="radio" name="position" value="منسق لجنة"><div>منسق لجنة</div></label>
+        <label class="option"><input type="radio" name="position" value="منسق إداري"><div>منسق إداري</div></label>
+        <label class="option"><input type="radio" name="position" value="منسق عام"><div>منسق عام</div></label>
+        <label class="option"><input type="radio" name="position" value="__other"><div>منصب آخر (اكتبه)</div></label>
+      </div>
+      <div id="otherPositionWrap">
+        <input type="text" id="otherPositionInput" placeholder="اكتب المنصب" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <div class="foot-row active" id="footMain">
+        <button class="btn btn-accept" id="acceptBtn">قبول</button>
+        <button class="btn btn-reject" id="rejectBtn">رفض</button>
+        <span class="badge" id="modalStatus" style="margin-inline-start:auto"></span>
+      </div>
+      <div class="foot-row" id="footPosition">
+        <button class="btn btn-accept" id="confirmAcceptBtn">تأكيد القبول</button>
+        <button class="btn btn-outline" id="cancelAcceptBtn">رجوع</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/admin-dashboard.js"></script>
+
+</body>
+</html>

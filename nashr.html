@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نشر وإدارة المقالات | ديوان تاريخ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141414">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/nashr.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="التنقل الرئيسي">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><img src="img/logo-nav.png" alt="شعار ديوان تاريخ"><span>ديوان تاريخ</span></a>
+    <div class="nav-links">
+      <a class="nl-back" href="diwan-tareekh-admin-dashboard.html"><i class="fa-solid fa-arrow-right"></i> لوحة التحكم</a>
+      <button class="nl-gold" id="navPublishBtn" type="button"><i class="fa-solid fa-newspaper"></i> نشر مقال</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="panel" id="authChecking">
+    <div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i> جاري التحقق من الجلسة…</div>
+  </div>
+
+  <div class="panel" id="authNeeded" hidden>
+    <i class="fa-solid fa-lock panel-icon" id="authIcon"></i>
+    <h1 id="authTitle">تسجيل الدخول مطلوب</h1>
+    <p id="authText">نشر المقالات للأدمن بس. سجّل الدخول من لوحة التحكم الأول وبعدين ارجع هنا.</p>
+    <a class="btn-gold" href="diwan-tareekh-admin-dashboard.html"><i class="fa-solid fa-arrow-left"></i> الذهاب للوحة التحكم</a>
+    <p class="note" id="setupNote" hidden>لو دي أول مرة: لازم ملف الـ SQL يتنفذ في Supabase الأول عشان جداول الجريدة تتعمل.</p>
+  </div>
+
+  <div class="tabs-bar" id="tabsBar" hidden>
+    <button class="tab-btn active" id="tabPublish" type="button"><i class="fa-solid fa-pen-nib"></i> نشر مقال جديد</button>
+    <button class="tab-btn" id="tabManage" type="button"><i class="fa-solid fa-list-check"></i> إدارة المقالات والتعليقات</button>
+  </div>
+
+  <div id="viewPublish">
+  <div class="panel" id="publishPanel" hidden>
+    <h1><i class="fa-solid fa-newspaper"></i> نشر مقال جديد</h1>
+    <p class="hint">المقال بينزل في الجريدة على طول بعد النشر.</p>
+    <form id="publishForm">
+      <label for="writerName">اسم الكاتب <span class="req">*</span></label>
+      <input id="writerName" type="text" required maxlength="60" placeholder="مثال: نورهان عادل">
+
+      <label for="articleTitle">عنوان المقال <span class="req">*</span></label>
+      <input id="articleTitle" type="text" required maxlength="100" placeholder="مثال: ليلة هزت عرش مصر">
+
+      <label for="articleSection">قسم المقال <span class="req">*</span></label>
+      <select id="articleSection" required>
+        <option value="" disabled selected>اختار القسم…</option>
+        <option value="شخصيات">شخصيات</option>
+        <option value="حضارة">حضارة</option>
+        <option value="معارك">معارك</option>
+        <option value="أسرار">أسرار</option>
+      </select>
+
+      <label for="articleText">نص المقال <span class="req">*</span></label>
+      <textarea id="articleText" rows="10" required placeholder="اكتب المقال هنا… كل سطر فاضي بيفصل فقرة جديدة."></textarea>
+
+      <label for="coverImage">صورة المقال <span class="req">*</span></label>
+      <input id="coverImage" type="file" accept="image/*" required>
+      <div class="img-preview" id="imgPreview" hidden><img id="previewImg" alt="معاينة صورة المقال"></div>
+
+      <button type="submit" class="btn-gold btn-block" id="submitBtn"><i class="fa-solid fa-paper-plane"></i> انشر المقال</button>
+      <div class="msg" id="formError" hidden></div>
+    </form>
+  </div>
+
+  </div>
+
+  <div id="viewManage" hidden>
+  <div class="panel manage-panel" id="articlesPanel" hidden>
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-list-check"></i> مقالات الجريدة</h2>
+      <span class="count-pill" id="articlesCount">…</span>
+    </div>
+    <div class="rows-list" id="articlesList"></div>
+    <div class="msg" id="articlesError" hidden>مش قادر أجيب المقالات. لو أول مرة: تأكد إن ملف الـ SQL اتنفذ في Supabase.</div>
+  </div>
+
+  <div class="panel manage-panel" id="commentsPanel" hidden>
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-comments"></i> تعليقات القراء</h2>
+      <span class="count-pill" id="commentsCount">…</span>
+    </div>
+    <div class="rows-list" id="commentsList"></div>
+    <div class="msg" id="commentsError" hidden>مش قادر أجيب التعليقات حالياً.</div>
+  </div>
+
+  </div>
+
+  <div class="panel" id="donePanel" hidden>
+    <i class="fa-solid fa-circle-check panel-icon ok"></i>
+    <h1>تم النشر</h1>
+    <p>المقال نزل في الجريدة.</p>
+    <div class="done-actions">
+      <a class="btn-gold" id="viewArticleLink" href="#"><i class="fa-solid fa-book-open"></i> شوف المقال</a>
+      <a class="btn-outline" href="index.html"><i class="fa-solid fa-house"></i> الجريدة</a>
+      <button class="btn-outline" id="anotherBtn" type="button"><i class="fa-solid fa-plus"></i> مقال تاني</button>
+    </div>
+  </div>
+</main>
+
+<div class="modal-bg" id="deleteModalBg" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="deleteModalTitle">حذف المقال</h2>
+        <div class="sub" id="deleteModalSub"></div>
+      </div>
+      <button class="x-btn" id="closeDeleteModal" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p id="deleteModalText">متأكد إنك عايز تمسح المقال ده؟</p>
+      <div class="delete-actions">
+        <button class="btn-modal-danger" id="confirmDeleteBtn"><i class="fa-solid fa-trash"></i> امسح</button>
+        <button class="btn-modal-cancel" id="cancelDeleteBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer class="site-footer">
+  <div class="f-bottom">ديوان تاريخ © 2026 — كل الحقوق محفوظة</div>
+</footer>
+
+<script src="js/nashr.js"></script>
+</body>
+</html>

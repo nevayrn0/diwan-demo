@@ -1,0 +1,12 @@
+/* قسم «إعلام عن الديوان» — يكمل coming-soon.css */
+.media { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 48px 20px; gap: 18px; }
+.media-logo { width: 90px; }
+.media h1 { font-size: 36px; font-weight: 800; color: var(--gold); }
+.m-section { width: 100%; max-width: 860px; margin-top: 14px; text-align: right; }
+.m-section h2 { font-size: 22px; color: var(--gold); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.m-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1px solid rgba(200, 162, 74, 0.35); border-radius: 12px; color: var(--cream); text-decoration: none; background: rgba(255, 255, 255, 0.03); transition: transform 0.15s ease, border-color 0.15s ease; }
+.m-card:hover, .m-card:focus-visible { transform: translateY(-2px); border-color: var(--gold); }
+.m-card i { color: var(--gold); font-size: 22px; }
+.m-title { font-weight: 700; font-size: 16px; line-height: 1.7; }
+.m-src { font-size: 13px; color: var(--muted); }
